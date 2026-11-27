@@ -1,3 +1,4 @@
+# pyright: reportMissingImports=false
 # ==============================================================================
 # 🚀 1-CLICK LAUNCH: Dedicated Voice Cloning Studio (GPU Accelerated)
 # 🌐 Universal Platform: Runs natively on Kaggle (30h free GPU/wk) & Google Colab
@@ -13,7 +14,7 @@ platform_name = "Kaggle (30h Free GPU)" if IS_KAGGLE else "Google Colab"
 print(f"🚀 Running on: {platform_name}")
 print("🔍 1/6 Checking GPU accelerator...")
 try:
-    import torch
+    import torch  # type: ignore
     if torch.cuda.is_available():
         gpu_name = torch.cuda.get_device_name(0)
         vram = torch.cuda.get_device_properties(0).total_memory / (1024**3)
@@ -41,7 +42,7 @@ DRIVE_MOUNTED = False
 
 if USE_DRIVE and not IS_KAGGLE:
     try:
-        from google.colab import drive
+        from google.colab import drive  # type: ignore
         drive.mount('/content/drive')
         os.makedirs(CACHE_BASE, exist_ok=True)
         DRIVE_MOUNTED = True
@@ -151,7 +152,7 @@ try:
     backend_dir = os.path.join(VOICESTUDIO_DIR, "backend")
     if backend_dir not in sys.path:
         sys.path.insert(0, backend_dir)
-    from services import model_acceptance
+    from services import model_acceptance  # type: ignore
     reg = model_acceptance._registry()
     for m in reg.get("models", []):
         r_id = m.get("id") or m.get("repo_id")
@@ -244,12 +245,12 @@ def verify_snapshot_integrity(snap_dir: str, repo_id: str):
                 fpath = os.path.join(root, f)
                 if os.path.getsize(fpath) < 1000000:
                     print(f"⚠️ {f} is an LFS pointer ({os.path.getsize(fpath)} bytes)! Re-downloading full weights...")
-                    from huggingface_hub import hf_hub_download
+                    from huggingface_hub import hf_hub_download  # type: ignore
                     rel_name = os.path.relpath(fpath, snap_dir).replace("\\", "/")
                     hf_hub_download(repo_id=repo_id, filename=rel_name, local_dir=snap_dir, force_download=True)
 
 def resolve_and_verify_model(repo_id: str, hf_dir: str) -> str:
-    from huggingface_hub import snapshot_download
+    from huggingface_hub import snapshot_download  # type: ignore
     # 1. Try local cache verification first (prevents redundant downloads)
     try:
         snap = snapshot_download(repo_id=repo_id, local_files_only=True)
