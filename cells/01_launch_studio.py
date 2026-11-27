@@ -129,6 +129,10 @@ subprocess.run([
     "."
 ], cwd=VOICESTUDIO_DIR, check=True)
 
+# Install Faster-Whisper for closed-loop word verification & self-healing quality gate
+print("🌐 Installing Faster-Whisper for automated audio verification...")
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "faster-whisper", "scipy"], check=False)
+
 # ── 5. Permanent License Gate Bypass & Model Weights Cache ─────────────────────
 print("\n🛡️ 5/6 Patching license gates & preparing AI model weights...")
 
