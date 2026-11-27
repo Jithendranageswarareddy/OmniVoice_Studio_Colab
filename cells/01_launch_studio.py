@@ -349,6 +349,53 @@ if backend_ready:
 else:
     print(f"⚠️ Backend starting in background. Check {ROOT_WORKSPACE}/backend.log if needed.")
 
+# ── Auto-register P_J_N_Reddy_RealVoice profile directly into VoiceStudio ─────
+print("\n🎙️ Registering P_J_N_Reddy_RealVoice into VoiceStudio...")
+try:
+    import requests
+    ref_wav = os.path.join(STUDIO_DIR, "assets", "p_j_n_reddy_ref.wav")
+    ref_txt_file = os.path.join(STUDIO_DIR, "assets", "reference_transcript.txt")
+    ref_txt = "మీరు ఎప్పుడైనా సూపర్ మార్కెట్ లోకి వెళ్లారా? అక్కడ క్యాషియర్ దగ్గర మూడు ఆపిల్స్ ఉంటే, వాటిని చూడగానే మూడు అని చెప్పగలరు."
+    if os.path.exists(ref_txt_file):
+        with open(ref_txt_file, "r", encoding="utf-8") as rf:
+            ref_txt = rf.read().strip()
+
+    # Check if already registered
+    already_registered = False
+    reg_id = None
+    try:
+        r = requests.get("http://127.0.0.1:3900/profiles", timeout=5)
+        if r.status_code == 200:
+            profiles = r.json()
+            for p in profiles:
+                if "Reddy" in p.get("name", "") or "P_J_N" in p.get("name", ""):
+                    already_registered = True
+                    reg_id = p.get("id")
+                    break
+    except Exception:
+        pass
+
+    if not already_registered and os.path.exists(ref_wav):
+        with open(ref_wav, "rb") as f:
+            files = {"ref_audio": ("p_j_n_reddy_ref.wav", f, "audio/wav")}
+            data = {
+                "name": "P_J_N_Reddy_RealVoice",
+                "language": "Telugu",
+                "ref_text": ref_txt,
+                "kind": "clone",
+            }
+            res = requests.post("http://127.0.0.1:3900/profiles", data=data, files=files, timeout=30)
+            if res.status_code == 200:
+                p_data = res.json()
+                reg_id = p_data.get("id")
+                print(f"✅ Voice Profile Successfully Registered: {p_data.get('name')} (ID: {reg_id})")
+            else:
+                print(f"⚠️ Notice on profile registration HTTP {res.status_code}: {res.text}")
+    elif already_registered:
+        print(f"✅ Voice Profile already active: P_J_N_Reddy_RealVoice (ID: {reg_id})")
+except Exception as e:
+    print(f"Notice on voice profile auto-registration: {e}")
+
 # Launch Custom Studio Server (Port 5050)
 studio_log = open(os.path.join(ROOT_WORKSPACE, "studio.log"), "ab")
 subprocess.Popen(
