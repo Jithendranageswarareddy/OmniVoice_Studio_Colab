@@ -16,9 +16,9 @@ import importlib
 import subprocess
 from typing import Optional
 
-import requests
-import numpy as np
-import scipy.signal as signal
+import requests  # type: ignore
+import numpy as np  # type: ignore
+import scipy.signal as signal  # type: ignore
 
 IS_KAGGLE = os.path.exists("/kaggle/working")
 ROOT_WORKSPACE = "/kaggle/working" if IS_KAGGLE else "/content"
